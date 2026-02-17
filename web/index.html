@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Cash X</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0b1220;
+      color: #fff;
+      padding: 16px;
+    }
+    .title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .card {
+      background: #121b2f;
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 12px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .btn {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 14px 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-earn { background: #22c55e; color: #07110a; }
+    .btn-withdraw { background: #60a5fa; color: #07111f; }
+    input {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 12px;
+      font-size: 16px;
+      margin-top: 10px;
+      background: #0b1220;
+      color: #fff;
+    }
+    .muted { opacity: 0.8; font-size: 14px; }
+  </style>
+</head>
+
+<body>
+  <div class="title">💰 Cash X</div>
+  <div class="muted" id="userText">Loading user…</div>
+
+  <div class="card">
+    <div class="row">
+      <div>Balance</div>
+      <div id="balanceText">…</div>
+    </div>
+    <div class="row">
+      <div>Referrals</div>
+      <div id="refText">…</div>
+    </div>
+
+    <button class="btn btn-earn" onclick="earn()">▶ Watch Ad (+50)</button>
+  </div>
+
+  <div class="card">
+    <div class="muted">Withdraw (demo)</div>
+    <input id="wdAmount" type="number" placeholder="Enter amount (e.g. 500)" />
+    <button class="btn btn-withdraw" onclick="withdraw()">Request Withdraw</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    // CHANGE THIS when backend is hosted (Render)
+    const API_URL = "http://localhost:3000";
+
+    const user = tg.initDataUnsafe?.user;
+
+    function setText(id, text) {
+      document.getElementById(id).innerText = text;
+    }
+
+    async function loadMe() {
+      if (!user?.id) {
+        setText("userText", "❌ Open this inside Telegram.");
+        return;
+      }
+
+      setText("userText", `👤 ${user.first_name || ""} ${user.last_name || ""} (@${user.username || ""})`);
+
+      const res = await fetch(`${API_URL}/me/${user.id}`);
+      const data = await res.json();
+
+      setText("balanceText", `${data.balance} coins`);
+      setText("refText", `${data.referrals}`);
+    }
+
+    async function earn() {
+      if (!user?.id) return tg.showAlert("Open inside Telegram");
+
+      const res = await fetch(`${API_URL}/earn`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: user.id, amount: 50 })
+      });
+
+      const data = await res.json();
+      if (data.ok) {
+        setText("balanceText", `${data.balance} coins`);
+        tg.showAlert("✅ Earned +50 coins");
+      } else {
+        tg.showAlert("❌ " + (data.error || "Error"));
+      }
+    }
+
+    async function withdraw() {
+      if (!user?.id) return tg.showAlert("Open inside Telegram");
+
+      const amount = Number(document.getElementById("wdAmount").value || 0);
+      if (!amount || amount <= 0) return tg.showAlert("Enter a valid amount");
+
+      const res = await fetch(`${API_URL}/withdraw`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: user.id, amount })
+      });
+
+      const data = await res.json();
+      if (data.ok) {
+        setText("balanceText", `${data.balance} coins`);
+        tg.showAlert("✅ Withdraw requested (pending)");
+      } else {
+        tg.showAlert("❌ " + (data.error || "Error"));
+      }
+    }
+
+    loadMe();
+  </script>
+</body>
+</html>

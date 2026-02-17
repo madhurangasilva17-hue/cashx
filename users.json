@@ -1,0 +1,29 @@
+{
+  "users": {
+    "8569853589": {
+      "balance": 200,
+      "referrals": 1,
+      "referredBy": null,
+      "createdAt": "2026-02-17T11:35:24.164Z",
+      "profile": {
+        "id": 8569853589,
+        "first_name": "Madhuranga",
+        "last_name": "silva",
+        "username": ""
+      }
+    },
+    "8014100790": {
+      "balance": 100,
+      "referrals": 0,
+      "referredBy": "8569853589",
+      "createdAt": "2026-02-17T11:43:05.062Z",
+      "profile": {
+        "id": 8014100790,
+        "first_name": "Madhuranga",
+        "last_name": "silva",
+        "username": "madhuranga15"
+      }
+    }
+  },
+  "withdraws": []
+}
